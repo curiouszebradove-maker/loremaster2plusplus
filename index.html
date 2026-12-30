@@ -13,7 +13,7 @@
   <header class="topbar">
     <div class="topbar-left">
       <h1>Loremaster II++</h1>
-      <button id="backup-reminder" class="reminder-pill clean" type="button">Exported up to date</button>
+      <button id="backup-reminder" class="reminder-pill clean" type="button">Up to date</button>
     </div>
     <span style="font-size:0.8rem;opacity:0.9">Offline PWA</span>
   </header>
@@ -22,52 +22,6 @@
     <aside class="sidebar">
       <div class="banner-wrap">
         <img id="banner-img" alt="Loremaster banner">
-      </div>
-
-      <div class="sync-panel">
-        <button id="sync-toggle" class="sync-toggle" type="button">
-          <strong>Sync (CSV &amp; Banner)</strong>
-          <span id="sync-chevron">▸</span>
-        </button>
-        <div id="sync-body" class="sync-body">
-          <label class="field-label">Custom Sidebar PNG</label>
-          <div class="row-flex">
-            <input id="banner-upload" type="file" accept="image/png,image/*" class="flex-1">
-            <button id="banner-reset" class="btn-outline btn-sm" type="button">Reset</button>
-          </div>
-
-          <label class="field-label">Merge Conflict Strategy (testLore)</label>
-          <select id="merge-strategy">
-            <option value="keep_both">Keep both (safe)</option>
-            <option value="use_imported">Use imported</option>
-            <option value="keep_current">Keep current</option>
-          </select>
-
-          <div class="row-flex">
-            <button id="export-lore" class="btn-primary btn-sm flex-1" type="button">Export Lore</button>
-            <label class="btn-outline btn-sm flex-1" style="text-align:center;cursor:pointer">Import Lore <input id="import-lore" type="file" accept=".csv" hidden></label>
-            <label class="btn-outline btn-sm flex-1" style="text-align:center;cursor:pointer">Merge Lore <input id="merge-lore" type="file" accept=".csv" hidden></label>
-          </div>
-
-          <div class="row-flex">
-            <button id="export-plan" class="btn-primary btn-sm flex-1" type="button">Export Plan</button>
-            <label class="btn-outline btn-sm flex-1" style="text-align:center;cursor:pointer">Import Plan <input id="import-plan" type="file" accept=".csv" hidden></label>
-            <label class="btn-outline btn-sm flex-1" style="text-align:center;cursor:pointer">Merge Plan <input id="merge-plan" type="file" accept=".csv" hidden></label>
-          </div>
-
-          <div class="row-flex">
-            <button id="export-projects" class="btn-primary btn-sm flex-1" type="button">Export Projects</button>
-            <label class="btn-outline btn-sm flex-1" style="text-align:center;cursor:pointer">Import Proj <input id="import-projects" type="file" accept=".csv" hidden></label>
-            <label class="btn-outline btn-sm flex-1" style="text-align:center;cursor:pointer">Merge Proj <input id="merge-projects" type="file" accept=".csv" hidden></label>
-          </div>
-
-          <div class="row-flex">
-            <button id="export-hidden" class="btn-secondary btn-sm flex-1" type="button">Export Hidden</button>
-            <label class="btn-outline btn-sm flex-1" style="text-align:center;cursor:pointer">Import Hidden <input id="import-hidden" type="file" accept=".csv" hidden></label>
-          </div>
-
-          <div id="sync-status" style="font-size:0.78rem;color:#374151"></div>
-        </div>
       </div>
 
       <div class="stopwatch-box">
@@ -86,90 +40,153 @@
       <div><label class="field-label" for="task">Task</label><input id="task" type="text"></div>
       <div><label class="field-label" for="startTime">Start time</label><input id="startTime" type="text" placeholder="00:00"></div>
       <div><label class="field-label" for="duration">Duration (mins)</label><input id="duration" type="number" value="30" step="0.5"></div>
-      <div><label class="field-label" for="focus">Focus (0–5)</label><input id="focus" type="range" min="0" max="5" step="0.5" value="3"></div>
+      <div>
+        <div class="focus-header">
+          <label class="field-label" for="focus" style="margin-bottom:0">Focus</label>
+          <span id="focus-value" class="focus-badge">3.0 / 5</span>
+        </div>
+        <input id="focus" type="range" min="0" max="5" step="0.5" value="3">
+        <div class="focus-ticks"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+      </div>
       <div><label class="field-label" for="weightage">Weightage</label><input id="weightage" type="number" value="1" step="0.05"></div>
       <button id="save-lore-btn" class="btn-primary" type="button">Save Lore</button>
     </aside>
 
-    <section class="card">
-      <nav class="tabs">
-        <button class="tab-btn active" data-tab="tab-bar" type="button">Bar graph</button>
-        <button class="tab-btn" data-tab="tab-line" type="button">Line graph</button>
-        <button class="tab-btn" data-tab="tab-diag" type="button">Diagnostics</button>
-        <button class="tab-btn" data-tab="tab-plan" type="button">Weekly Plan</button>
-      </nav>
+    <div class="main-col">
+      <div class="sync-panel">
+        <button id="sync-toggle" class="sync-toggle" type="button">
+          <strong>Sync</strong>
+          <span id="sync-chevron">▸</span>
+        </button>
+        <div id="sync-body" class="sync-body">
+          <div class="sync-grid">
+            <div class="sync-group">
+              <label class="field-label">Custom Sidebar PNG</label>
+              <div class="row-flex">
+                <input id="banner-upload" type="file" accept="image/png,image/*" class="flex-1">
+                <button id="banner-reset" class="btn-outline btn-sm" type="button">Reset</button>
+              </div>
+              <label class="field-label">Merge Conflict Strategy (testLore)</label>
+              <select id="merge-strategy">
+                <option value="keep_both">Keep both (safe)</option>
+                <option value="use_imported">Use imported</option>
+                <option value="keep_current">Keep current</option>
+              </select>
+            </div>
 
-      <div id="tab-bar" class="tab-panel active">
-        <label class="switch-row" style="margin-bottom:10px"><input id="use-weighted-bars" type="checkbox"> Weighted hours</label>
-        <canvas id="bar-canvas" data-height="400"></canvas>
-      </div>
+            <div class="sync-group">
+              <label class="field-label">testLore.csv</label>
+              <div class="row-flex">
+                <button id="export-lore" class="btn-primary btn-sm flex-1" type="button">Export Lore</button>
+                <label class="btn-outline btn-sm flex-1" style="text-align:center;cursor:pointer">Import <input id="import-lore" type="file" accept=".csv" hidden></label>
+                <label class="btn-outline btn-sm flex-1" style="text-align:center;cursor:pointer">Merge <input id="merge-lore" type="file" accept=".csv" hidden></label>
+              </div>
+              <label class="field-label">plannedLore.csv</label>
+              <div class="row-flex">
+                <button id="export-plan" class="btn-primary btn-sm flex-1" type="button">Export Plan</button>
+                <label class="btn-outline btn-sm flex-1" style="text-align:center;cursor:pointer">Import <input id="import-plan" type="file" accept=".csv" hidden></label>
+                <label class="btn-outline btn-sm flex-1" style="text-align:center;cursor:pointer">Merge <input id="merge-plan" type="file" accept=".csv" hidden></label>
+              </div>
+            </div>
 
-      <div id="tab-line" class="tab-panel">
-        <canvas id="line-canvas" data-height="360"></canvas>
-      </div>
-
-      <div id="tab-diag" class="tab-panel">
-        <label class="switch-row" style="margin-bottom:10px"><input id="show-weighted-totals" type="checkbox"> Show weighted hours graph</label>
-        <canvas id="topic-time-canvas" data-height="280"></canvas>
-        <canvas id="topic-weighted-canvas" data-height="280" style="display:none"></canvas>
-        <canvas id="location-time-canvas" data-height="280"></canvas>
-      </div>
-
-      <div id="tab-plan" class="tab-panel">
-        <div class="row-flex" style="justify-content:space-between">
-          <div class="row-flex">
-            <input id="plan-week" type="date" style="width:160px">
-            <button id="plan-prev" class="btn-outline btn-sm" type="button">Prev Week</button>
-            <button id="plan-this" class="btn-outline btn-sm" type="button">This Week</button>
-            <button id="plan-next" class="btn-primary btn-sm" type="button">Next Week</button>
-            <span id="plan-week-label" style="color:#6b7280;font-size:0.88rem"></span>
+            <div class="sync-group">
+              <label class="field-label">projectsLore.csv</label>
+              <div class="row-flex">
+                <button id="export-projects" class="btn-primary btn-sm flex-1" type="button">Export Projects</button>
+                <label class="btn-outline btn-sm flex-1" style="text-align:center;cursor:pointer">Import <input id="import-projects" type="file" accept=".csv" hidden></label>
+                <label class="btn-outline btn-sm flex-1" style="text-align:center;cursor:pointer">Merge <input id="merge-projects" type="file" accept=".csv" hidden></label>
+              </div>
+              <label class="field-label">hiddenSelectors.csv</label>
+              <div class="row-flex">
+                <button id="export-hidden" class="btn-secondary btn-sm flex-1" type="button">Export Hidden</button>
+                <label class="btn-outline btn-sm flex-1" style="text-align:center;cursor:pointer">Import <input id="import-hidden" type="file" accept=".csv" hidden></label>
+              </div>
+            </div>
           </div>
-          <div class="row-flex">
-            <button id="open-projects-modal" class="btn-outline btn-sm" type="button">Projects</button>
-            <button id="open-plan-modal" class="btn-primary btn-sm" type="button">Edit Weekly Plan</button>
+          <div id="sync-status" style="font-size:0.8rem;color:#374151"></div>
+        </div>
+      </div>
+
+      <section class="card">
+        <nav class="tabs">
+          <button class="tab-btn active" data-tab="tab-bar" type="button">Bar graph</button>
+          <button class="tab-btn" data-tab="tab-line" type="button">Line graph</button>
+          <button class="tab-btn" data-tab="tab-diag" type="button">Diagnostics</button>
+          <button class="tab-btn" data-tab="tab-plan" type="button">Weekly Plan</button>
+        </nav>
+
+        <div id="tab-bar" class="tab-panel active">
+          <label class="switch-row" style="margin-bottom:10px"><input id="use-weighted-bars" type="checkbox"> Weighted hours</label>
+          <div class="chart-wrap"><canvas id="bar-canvas" data-height="420"></canvas></div>
+        </div>
+
+        <div id="tab-line" class="tab-panel">
+          <div class="chart-wrap"><canvas id="line-canvas" data-height="360"></canvas></div>
+        </div>
+
+        <div id="tab-diag" class="tab-panel">
+          <label class="switch-row" style="margin-bottom:10px"><input id="show-weighted-totals" type="checkbox"> Show weighted hours graph</label>
+          <div class="chart-wrap"><canvas id="topic-time-canvas" data-height="300"></canvas></div>
+          <div class="chart-wrap"><canvas id="topic-weighted-canvas" data-height="300" style="display:none"></canvas></div>
+          <div class="chart-wrap"><canvas id="location-time-canvas" data-height="300"></canvas></div>
+        </div>
+
+        <div id="tab-plan" class="tab-panel">
+          <div class="row-flex" style="justify-content:space-between">
+            <div class="row-flex">
+              <input id="plan-week" type="date" style="width:160px">
+              <button id="plan-prev" class="btn-outline btn-sm" type="button">Prev Week</button>
+              <button id="plan-this" class="btn-outline btn-sm" type="button">This Week</button>
+              <button id="plan-next" class="btn-primary btn-sm" type="button">Next Week</button>
+              <span id="plan-week-label" style="color:#6b7280;font-size:0.88rem"></span>
+            </div>
+            <div class="row-flex">
+              <button id="open-projects-modal" class="btn-outline btn-sm" type="button">Projects</button>
+              <button id="open-plan-modal" class="btn-primary btn-sm" type="button">Edit Weekly Plan</button>
+            </div>
+          </div>
+
+          <div class="kpis">
+            <div class="kpi"><div class="label">Available</div><div id="kpi-avail" class="val">0.0h</div></div>
+            <div class="kpi"><div class="label">Allocated</div><div id="kpi-alloc" class="val">0.0h</div></div>
+            <div class="kpi"><div class="label">Unallocated</div><div id="kpi-unalloc" class="val">0.0h</div></div>
+            <div class="kpi"><div class="label">Logged</div><div id="kpi-logged" class="val">0.0h</div></div>
+          </div>
+
+          <div class="chart-wrap"><canvas id="plan-canvas" data-height="320"></canvas></div>
+          <table>
+            <thead><tr><th>Topic</th><th>Planned (h)</th><th>Actual (h)</th><th>Remaining (h)</th></tr></thead>
+            <tbody id="plan-table-body"></tbody>
+          </table>
+
+          <div class="card" style="margin-top:14px;background:#f8fafc">
+            <h3 style="margin:0 0 10px 0;font-size:0.98rem">Long-Term Projects</h3>
+            <div id="projects-progress"></div>
           </div>
         </div>
 
-        <div class="kpis">
-          <div class="kpi"><div class="label">Available</div><div id="kpi-avail" class="val">0.0h</div></div>
-          <div class="kpi"><div class="label">Allocated</div><div id="kpi-alloc" class="val">0.0h</div></div>
-          <div class="kpi"><div class="label">Unallocated</div><div id="kpi-unalloc" class="val">0.0h</div></div>
-          <div class="kpi"><div class="label">Logged</div><div id="kpi-logged" class="val">0.0h</div></div>
+        <div class="filters">
+          <div>
+            <label class="field-label" for="window">Show data from:</label>
+            <select id="window">
+              <option>This Week</option>
+              <option>This Month</option>
+              <option>This Year</option>
+              <option>All Time</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="granularity">Group columns by:</label>
+            <select id="granularity">
+              <option>Day</option>
+              <option>Week</option>
+              <option>Month</option>
+            </select>
+          </div>
+          <label class="switch-row"><input id="filter-academic" type="checkbox"> Academic only</label>
         </div>
-
-        <canvas id="plan-canvas" data-height="300"></canvas>
-        <table>
-          <thead><tr><th>Topic</th><th>Planned (h)</th><th>Actual (h)</th><th>Remaining (h)</th></tr></thead>
-          <tbody id="plan-table-body"></tbody>
-        </table>
-
-        <div class="card" style="margin-top:14px;background:#f8fafc">
-          <h3 style="margin:0 0 10px 0;font-size:0.98rem">Long-Term Projects</h3>
-          <div id="projects-progress"></div>
-        </div>
-      </div>
-
-      <div class="filters">
-        <div>
-          <label class="field-label" for="window">Show data from:</label>
-          <select id="window">
-            <option>This Week</option>
-            <option>This Month</option>
-            <option>This Year</option>
-            <option>All Time</option>
-          </select>
-        </div>
-        <div>
-          <label class="field-label" for="granularity">Group columns by:</label>
-          <select id="granularity">
-            <option>Day</option>
-            <option>Week</option>
-            <option>Month</option>
-          </select>
-        </div>
-        <label class="switch-row"><input id="filter-academic" type="checkbox"> Academic only</label>
-      </div>
-    </section>
+      </section>
+    </div>
   </main>
 
   <dialog id="plan-modal">

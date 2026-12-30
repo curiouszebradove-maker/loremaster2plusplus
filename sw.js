@@ -1,4 +1,4 @@
-const CACHE_NAME = "loremaster-ii-v1";
+const CACHE_NAME = "loremaster-ii-v2";
 const ASSETS = [
   "./",
   "./index.html",
