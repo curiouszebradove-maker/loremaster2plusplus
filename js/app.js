@@ -494,6 +494,79 @@ function wireEvents() {
     renderWeeklyPlan();
   });
 
+
+  // Manage Selectors modal (hide/restore topics & locations)
+  const renderSelectorsModal = () => {
+    const hidden = Store.getHidden();
+    const hiddenTopics = hidden.filter((h) => h.kind === "topic");
+    const hiddenLocs = hidden.filter((h) => h.kind === "location");
+    const hiddenTopicSet = new Set(hiddenTopics.map((h) => (h.value || "").toLowerCase()));
+    const hiddenLocSet = new Set(hiddenLocs.map((h) => (h.value || "").toLowerCase()));
+
+    const allTopics = [...new Set([
+      ...Store.getProjects().filter((p) => p.status === "active").map((p) => (p.name || "").trim()),
+      ...Store.getPlan().map((p) => (p.topic || "").trim()),
+      ...Store.getLore().map((r) => (r.topic || "").trim())
+    ])].filter(Boolean).sort((a, b) => a.localeCompare(b));
+
+    const allLocs = [...new Set(Store.getLore().map((r) => (r.location || "").trim()))]
+      .filter(Boolean).sort((a, b) => a.localeCompare(b));
+
+    const activeTopics = allTopics.filter((t) => !hiddenTopicSet.has(t.toLowerCase()));
+    const activeLocs = allLocs.filter((l) => !hiddenLocSet.has(l.toLowerCase()));
+
+    const escAttr = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+    const drawList = (containerId, items, kind, isHidden) => {
+      const el = $(containerId);
+      if (!items.length) {
+        el.innerHTML = `<div class="selector-empty">${isHidden ? "None hidden." : "None available."}</div>`;
+        return;
+      }
+      el.innerHTML = items.map((val) => {
+        const safe = escAttr(val);
+        return `<div class="selector-item">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${safe}</span>
+          <button type="button" class="${isHidden ? "btn-outline" : "btn-danger-outline"} btn-sm sel-act" data-kind="${kind}" data-val="${safe}" data-action="${isHidden ? "restore" : "hide"}">${isHidden ? "Restore" : "Hide"}</button>
+        </div>`;
+      }).join("");
+    };
+
+    drawList("sel-active-topics", activeTopics, "topic", false);
+    drawList("sel-hidden-topics", hiddenTopics.map((h) => h.value), "topic", true);
+    drawList("sel-active-locs", activeLocs, "location", false);
+    drawList("sel-hidden-locs", hiddenLocs.map((h) => h.value), "location", true);
+
+    $("selectors-modal").querySelectorAll(".sel-act").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const kind = btn.dataset.kind;
+        const val = btn.dataset.val;
+        const action = btn.dataset.action;
+        const cur = Store.getHidden();
+        if (action === "hide") {
+          const exists = cur.some((h) => h.kind === kind && (h.value || "").toLowerCase() === val.toLowerCase());
+          if (!exists) {
+            cur.push({ kind, value: val });
+            Store.setHidden(cur);
+            Store.bumpUnsynced(1);
+          }
+        } else {
+          const next = cur.filter((h) => !(h.kind === kind && (h.value || "").toLowerCase() === val.toLowerCase()));
+          Store.setHidden(next);
+          Store.bumpUnsynced(1);
+        }
+        refreshSelectors();
+        renderReminderPill();
+        renderSelectorsModal();
+      });
+    });
+  };
+
+  $("open-selectors-modal").addEventListener("click", () => {
+    renderSelectorsModal();
+    $("selectors-modal").showModal();
+  });
+
   window.addEventListener("resize", () => renderAll());
 }
 
