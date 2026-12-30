@@ -4,6 +4,7 @@ const STORAGE_KEYS = {
   projects: "lm2_projects_rows",
   hidden: "lm2_hidden_rows",
   banner: "lm2_custom_banner_png",
+  triageImages: "lm2_triage_images_v3",
   unsynced: "lm2_unsynced_count",
   lastExport: "lm2_last_export_iso"
 };
@@ -38,6 +39,14 @@ export const Store = {
   setBanner: (dataUrl) => {
     if (dataUrl) localStorage.setItem(STORAGE_KEYS.banner, dataUrl);
     else localStorage.removeItem(STORAGE_KEYS.banner);
+  },
+
+  getTriageImages: () => readStore(STORAGE_KEYS.triageImages, {}),
+  setTriageImage: (key, dataUrl) => {
+    const cur = Store.getTriageImages();
+    if (dataUrl) cur[key] = dataUrl;
+    else delete cur[key];
+    writeStore(STORAGE_KEYS.triageImages, cur);
   },
 
   getUnsyncedCount: () => Number(localStorage.getItem(STORAGE_KEYS.unsynced) || "0"),

@@ -2,6 +2,20 @@ import { Store } from "./db.js";
 import { parseCSV, downloadCSV, exportCSVWithPicker, SCHEMAS, mergeLoreRows, mergeByKey } from "./csv.js";
 import { drawStackedBar, drawLineTrend, drawBarByGroup, drawWeeklyPlanChart } from "./charts.js";
 
+const TRIAGE_MULTIPLIERS = {
+  green: 0.9,
+  yellow: 1.0,
+  red: 1.15,
+  black: 0.5
+};
+
+const TRIAGE_COLORS = {
+  green: "#198754",
+  yellow: "#eab308",
+  red: "#dc3545",
+  black: "#111827"
+};
+
 const DEFAULT_BANNER_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="170"><rect width="600" height="170" fill="#006DAE"/><text x="30" y="95" fill="#fff" font-family="system-ui,sans-serif" font-size="34" font-weight="700">LOREMASTER II++</text><text x="32" y="132" fill="#d9eef9" font-family="system-ui,sans-serif" font-size="16">Monash Blue PWA Edition</text></svg>`
 )}`;
@@ -12,6 +26,8 @@ let swRunning = false;
 let swStartMs = 0;
 let planWeek = new Date().toISOString().slice(0, 10);
 let draftPlan = { available: 0, rows: [] };
+let selectedTriage = "yellow";
+let toastTimer = null;
 
 const $ = (id) => document.getElementById(id);
 
@@ -36,6 +52,30 @@ function renderReminderPill() {
 
 function updateFocusReadout() {
   $("focus-value").textContent = `${Number($("focus").value).toFixed(1)} / 5`;
+}
+
+function setTriage(key) {
+  selectedTriage = TRIAGE_MULTIPLIERS[key] !== undefined ? key : "yellow";
+  document.querySelectorAll(".triage-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.triage === selectedTriage);
+  });
+}
+
+function showSavePopup(triageKey) {
+  const toast = $("save-toast");
+  const media = $("save-toast-media");
+  const imgs = Store.getTriageImages();
+  const customImg = imgs[triageKey];
+
+  if (customImg) {
+    media.innerHTML = `<img src="${customImg}" alt="Saved">`;
+  } else {
+    media.innerHTML = `<div class="save-toast-badge" style="background:${TRIAGE_COLORS[triageKey] || "#006DAE"}">✓</div>`;
+  }
+
+  toast.classList.add("show");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
 }
 
 function getFilteredLore() {
@@ -91,6 +131,7 @@ function renderAll() {
   renderBanner();
   renderReminderPill();
   updateFocusReadout();
+  setTriage(selectedTriage);
   refreshSelectors();
 
   const prepped = getFilteredLore();
@@ -183,6 +224,12 @@ function wireEvents() {
   $("date").value = new Date().toISOString().slice(0, 10);
   $("focus").addEventListener("input", updateFocusReadout);
 
+  document.querySelectorAll(".triage-btn").forEach((btn) => {
+    btn.addEventListener("click", () => setTriage(btn.dataset.triage));
+  });
+
+  $("save-toast").addEventListener("click", () => $("save-toast").classList.remove("show"));
+
   // Sync collapsible menu + reminder jump
   $("sync-toggle").addEventListener("click", () => {
     const body = $("sync-body");
@@ -210,6 +257,25 @@ function wireEvents() {
     Store.setBanner("");
     $("banner-upload").value = "";
     renderBanner();
+  });
+
+  // Custom triage popup images upload & reset
+  ["green", "yellow", "red", "black"].forEach((key) => {
+    $(`triage-img-${key}`).addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        Store.setTriageImage(key, String(reader.result));
+        $("sync-status").textContent = `Updated popup image for ${key}.`;
+      };
+      reader.readAsDataURL(file);
+    });
+    $(`triage-reset-${key}`).addEventListener("click", () => {
+      Store.setTriageImage(key, "");
+      $(`triage-img-${key}`).value = "";
+      $("sync-status").textContent = `Reset popup image for ${key}.`;
+    });
   });
 
   // Stopwatch
@@ -263,11 +329,12 @@ function wireEvents() {
       startTime: $("startTime").value.trim(),
       duration: dur,
       focus: Number($("focus").value),
-      weightage: Number($("weightage").value || 1)
+      weightage: TRIAGE_MULTIPLIERS[selectedTriage] ?? 1.0
     };
     Store.setLore([...Store.getLore(), row]);
     Store.bumpUnsynced(1);
     renderAll();
+    showSavePopup(selectedTriage);
   });
 
   // Tabs

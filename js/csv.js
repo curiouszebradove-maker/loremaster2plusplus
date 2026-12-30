@@ -56,10 +56,6 @@ export function downloadCSV(filename, headers, rows) {
   URL.revokeObjectURL(url);
 }
 
-/**
- * Lets Chromium users choose a folder and filename via File System Access API.
- * Falls back cleanly to standard Downloads if unsupported.
- */
 export async function exportCSVWithPicker(filename, headers, rows) {
   const csvContent = toCSV(headers, rows);
   if ("showSaveFilePicker" in window) {
