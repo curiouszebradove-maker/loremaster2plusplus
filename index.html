@@ -48,7 +48,15 @@
         <input id="focus" type="range" min="0" max="5" step="0.5" value="3">
         <div class="focus-ticks"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
       </div>
-      <div><label class="field-label" for="weightage">Weightage</label><input id="weightage" type="number" value="1" step="0.05"></div>
+      <div>
+        <label class="field-label">Triage</label>
+        <div class="triage-group" role="radiogroup" aria-label="Triage">
+          <button class="triage-btn" data-triage="green" type="button" aria-label="Green"></button>
+          <button class="triage-btn active" data-triage="yellow" type="button" aria-label="Yellow"></button>
+          <button class="triage-btn" data-triage="red" type="button" aria-label="Red"></button>
+          <button class="triage-btn" data-triage="black" type="button" aria-label="Black"></button>
+        </div>
+      </div>
       <button id="save-lore-btn" class="btn-primary" type="button">Save Lore</button>
     </aside>
 
@@ -75,6 +83,14 @@
             </div>
 
             <div class="sync-group">
+              <label class="field-label">Save Popup Images</label>
+              <div class="triage-img-row"><span class="triage-swatch green"></span><input id="triage-img-green" type="file" accept="image/*" class="flex-1"><button id="triage-reset-green" class="btn-outline btn-sm" type="button">Reset</button></div>
+              <div class="triage-img-row"><span class="triage-swatch yellow"></span><input id="triage-img-yellow" type="file" accept="image/*" class="flex-1"><button id="triage-reset-yellow" class="btn-outline btn-sm" type="button">Reset</button></div>
+              <div class="triage-img-row"><span class="triage-swatch red"></span><input id="triage-img-red" type="file" accept="image/*" class="flex-1"><button id="triage-reset-red" class="btn-outline btn-sm" type="button">Reset</button></div>
+              <div class="triage-img-row"><span class="triage-swatch black"></span><input id="triage-img-black" type="file" accept="image/*" class="flex-1"><button id="triage-reset-black" class="btn-outline btn-sm" type="button">Reset</button></div>
+            </div>
+
+            <div class="sync-group">
               <label class="field-label">testLore.csv</label>
               <div class="row-flex">
                 <button id="export-lore" class="btn-primary btn-sm flex-1" type="button">Export Lore</button>
@@ -87,16 +103,12 @@
                 <label class="btn-outline btn-sm flex-1" style="text-align:center;cursor:pointer">Import <input id="import-plan" type="file" accept=".csv" hidden></label>
                 <label class="btn-outline btn-sm flex-1" style="text-align:center;cursor:pointer">Merge <input id="merge-plan" type="file" accept=".csv" hidden></label>
               </div>
-            </div>
-
-            <div class="sync-group">
-              <label class="field-label">projectsLore.csv</label>
+              <label class="field-label">projectsLore.csv &amp; hiddenSelectors.csv</label>
               <div class="row-flex">
-                <button id="export-projects" class="btn-primary btn-sm flex-1" type="button">Export Projects</button>
+                <button id="export-projects" class="btn-primary btn-sm flex-1" type="button">Export Proj</button>
                 <label class="btn-outline btn-sm flex-1" style="text-align:center;cursor:pointer">Import <input id="import-projects" type="file" accept=".csv" hidden></label>
                 <label class="btn-outline btn-sm flex-1" style="text-align:center;cursor:pointer">Merge <input id="merge-projects" type="file" accept=".csv" hidden></label>
               </div>
-              <label class="field-label">hiddenSelectors.csv</label>
               <div class="row-flex">
                 <button id="export-hidden" class="btn-secondary btn-sm flex-1" type="button">Export Hidden</button>
                 <label class="btn-outline btn-sm flex-1" style="text-align:center;cursor:pointer">Import <input id="import-hidden" type="file" accept=".csv" hidden></label>
@@ -188,6 +200,11 @@
       </section>
     </div>
   </main>
+
+  <div id="save-toast" class="save-toast" role="status" aria-live="polite">
+    <div id="save-toast-media"></div>
+    <div class="save-toast-text">Saved</div>
+  </div>
 
   <dialog id="plan-modal">
     <h3 style="margin-top:0">Edit Weekly Plan</h3>
