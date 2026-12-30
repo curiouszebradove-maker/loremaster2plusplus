@@ -56,6 +56,35 @@ export function downloadCSV(filename, headers, rows) {
   URL.revokeObjectURL(url);
 }
 
+/**
+ * Lets Chromium users choose a folder and filename via File System Access API.
+ * Falls back cleanly to standard Downloads if unsupported.
+ */
+export async function exportCSVWithPicker(filename, headers, rows) {
+  const csvContent = toCSV(headers, rows);
+  if ("showSaveFilePicker" in window) {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: filename,
+        types: [{
+          description: "CSV file",
+          accept: { "text/csv": [".csv"] }
+        }]
+      });
+      const writable = await handle.createWritable();
+      await writable.write(csvContent);
+      await writable.close();
+      return { ok: true, mode: "picker", name: handle.name || filename };
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        return { ok: false, mode: "cancelled" };
+      }
+    }
+  }
+  downloadCSV(filename, headers, rows);
+  return { ok: true, mode: "fallback", name: filename };
+}
+
 export const SCHEMAS = {
   lore: ["date", "category", "topic", "location", "task", "startTime", "duration", "focus", "weightage"],
   plan: ["week_start", "topic", "target_hours", "available_hours"],

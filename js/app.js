@@ -1,5 +1,5 @@
 import { Store } from "./db.js";
-import { parseCSV, downloadCSV, SCHEMAS, mergeLoreRows, mergeByKey } from "./csv.js";
+import { parseCSV, downloadCSV, exportCSVWithPicker, SCHEMAS, mergeLoreRows, mergeByKey } from "./csv.js";
 import { drawStackedBar, drawLineTrend, drawBarByGroup, drawWeeklyPlanChart } from "./charts.js";
 
 const DEFAULT_BANNER_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(
@@ -31,7 +31,11 @@ function renderReminderPill() {
   const pill = $("backup-reminder");
   pill.classList.toggle("dirty", count > 0);
   pill.classList.toggle("clean", count === 0);
-  pill.textContent = count > 0 ? `${count} unsynced · Export` : "Exported up to date";
+  pill.textContent = count > 0 ? `${count} unsynced · Export` : "Up to date";
+}
+
+function updateFocusReadout() {
+  $("focus-value").textContent = `${Number($("focus").value).toFixed(1)} / 5`;
 }
 
 function getFilteredLore() {
@@ -86,6 +90,7 @@ function refreshSelectors() {
 function renderAll() {
   renderBanner();
   renderReminderPill();
+  updateFocusReadout();
   refreshSelectors();
 
   const prepped = getFilteredLore();
@@ -176,6 +181,7 @@ function renderWeeklyPlan() {
 
 function wireEvents() {
   $("date").value = new Date().toISOString().slice(0, 10);
+  $("focus").addEventListener("input", updateFocusReadout);
 
   // Sync collapsible menu + reminder jump
   $("sync-toggle").addEventListener("click", () => {
@@ -186,6 +192,7 @@ function wireEvents() {
   $("backup-reminder").addEventListener("click", () => {
     $("sync-body").classList.add("open");
     $("sync-chevron").textContent = "▾";
+    $("sync-toggle").scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
 
   // Custom banner PNG upload & reset
@@ -280,12 +287,23 @@ function wireEvents() {
   });
 
   // CSV Exports
-  $("export-lore").addEventListener("click", () => { downloadCSV("testLore.csv", SCHEMAS.lore, Store.getLore()); Store.markExported(); renderReminderPill(); });
+  $("export-lore").addEventListener("click", async () => {
+    const res = await exportCSVWithPicker("testLore.csv", SCHEMAS.lore, Store.getLore());
+    if (res.ok) {
+      Store.markExported();
+      renderReminderPill();
+      $("sync-status").textContent = res.mode === "picker"
+        ? `Saved ${res.name} to your chosen folder.`
+        : `Folder picker unavailable in this browser — downloaded ${res.name} to Downloads.`;
+    } else if (res.mode === "cancelled") {
+      $("sync-status").textContent = "Export cancelled.";
+    }
+  });
   $("export-plan").addEventListener("click", () => { downloadCSV("plannedLore.csv", SCHEMAS.plan, Store.getPlan()); Store.markExported(); renderReminderPill(); });
   $("export-projects").addEventListener("click", () => { downloadCSV("projectsLore.csv", SCHEMAS.projects, Store.getProjects()); Store.markExported(); renderReminderPill(); });
   $("export-hidden").addEventListener("click", () => { downloadCSV("hiddenSelectors.csv", SCHEMAS.hidden, Store.getHidden()); Store.markExported(); renderReminderPill(); });
 
-  // CSV Import (replace) & Merge
+  // CSV Import & Merge
   const bindFile = (inputId, handler) => {
     $(inputId).addEventListener("change", async (e) => {
       const f = e.target.files?.[0];
@@ -371,7 +389,6 @@ function wireEvents() {
         <input class="proj-target" data-i="${i}" type="number" step="1" min="0" value="${p.target_total_hours}" style="width:100px">
         <button type="button" class="btn-outline btn-sm proj-toggle" data-i="${i}">${p.status === "active" ? "Archive" : "Restore"}</button>
       </div>`).join("");
-    document.querySelectorAll(".proj-target").forEach((el) => el.addEventListener("input", (e) => { Store.getProjects()[e.target.dataset.i]; }));
     document.querySelectorAll(".proj-toggle").forEach((el) => el.addEventListener("click", (e) => {
       const list = Store.getProjects();
       const row = list[Number(e.target.dataset.i)];
@@ -409,6 +426,8 @@ function wireEvents() {
     $("projects-modal").close();
     renderWeeklyPlan();
   });
+
+  window.addEventListener("resize", () => renderAll());
 }
 
 if ("serviceWorker" in navigator) {
