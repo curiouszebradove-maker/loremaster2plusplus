@@ -83,14 +83,6 @@
             </div>
 
             <div class="sync-group">
-              <label class="field-label">Save Popup Images</label>
-              <div class="triage-img-row"><span class="triage-swatch green"></span><input id="triage-img-green" type="file" accept="image/*" class="flex-1"><button id="triage-reset-green" class="btn-outline btn-sm" type="button">Reset</button></div>
-              <div class="triage-img-row"><span class="triage-swatch yellow"></span><input id="triage-img-yellow" type="file" accept="image/*" class="flex-1"><button id="triage-reset-yellow" class="btn-outline btn-sm" type="button">Reset</button></div>
-              <div class="triage-img-row"><span class="triage-swatch red"></span><input id="triage-img-red" type="file" accept="image/*" class="flex-1"><button id="triage-reset-red" class="btn-outline btn-sm" type="button">Reset</button></div>
-              <div class="triage-img-row"><span class="triage-swatch black"></span><input id="triage-img-black" type="file" accept="image/*" class="flex-1"><button id="triage-reset-black" class="btn-outline btn-sm" type="button">Reset</button></div>
-            </div>
-
-            <div class="sync-group">
               <label class="field-label">testLore.csv</label>
               <div class="row-flex">
                 <button id="export-lore" class="btn-primary btn-sm flex-1" type="button">Export Lore</button>
@@ -110,9 +102,19 @@
                 <label class="btn-outline btn-sm flex-1" style="text-align:center;cursor:pointer">Merge <input id="merge-projects" type="file" accept=".csv" hidden></label>
               </div>
               <div class="row-flex">
+                <button id="open-selectors-modal" class="btn-outline btn-sm flex-1" type="button">Manage Selectors</button>
                 <button id="export-hidden" class="btn-secondary btn-sm flex-1" type="button">Export Hidden</button>
                 <label class="btn-outline btn-sm flex-1" style="text-align:center;cursor:pointer">Import <input id="import-hidden" type="file" accept=".csv" hidden></label>
               </div>
+            </div>
+          </div>
+          <div class="sync-group">
+            <label class="field-label">Save Popup Images</label>
+            <div class="triage-img-grid">
+              <div class="triage-img-row"><span class="triage-swatch green"></span><input id="triage-img-green" type="file" accept="image/*" class="flex-1"><button id="triage-reset-green" class="btn-outline btn-sm" type="button">Reset</button></div>
+              <div class="triage-img-row"><span class="triage-swatch yellow"></span><input id="triage-img-yellow" type="file" accept="image/*" class="flex-1"><button id="triage-reset-yellow" class="btn-outline btn-sm" type="button">Reset</button></div>
+              <div class="triage-img-row"><span class="triage-swatch red"></span><input id="triage-img-red" type="file" accept="image/*" class="flex-1"><button id="triage-reset-red" class="btn-outline btn-sm" type="button">Reset</button></div>
+              <div class="triage-img-row"><span class="triage-swatch black"></span><input id="triage-img-black" type="file" accept="image/*" class="flex-1"><button id="triage-reset-black" class="btn-outline btn-sm" type="button">Reset</button></div>
             </div>
           </div>
           <div id="sync-status" style="font-size:0.8rem;color:#374151"></div>
@@ -229,6 +231,29 @@
     <div id="projects-list"></div>
     <div class="row-flex" style="justify-content:flex-end;margin-top:14px">
       <button id="save-projects-btn" class="btn-primary" type="button">Save Targets</button>
+    </div>
+  </dialog>
+
+  
+  <dialog id="selectors-modal">
+    <h3 style="margin-top:0">Manage Topics &amp; Locations</h3>
+    <p style="margin:0 0 12px 0;font-size:0.84rem;color:#6b7280">Hide unused items from the sidebar dropdowns or restore them later. Changes sync with <code>hiddenSelectors.csv</code>.</p>
+    <div class="selectors-grid">
+      <div>
+        <h4 style="margin:0 0 6px 0;font-size:0.9rem">Active Topics</h4>
+        <div id="sel-active-topics" class="selector-list"></div>
+        <h4 style="margin:12px 0 6px 0;font-size:0.9rem">Hidden Topics</h4>
+        <div id="sel-hidden-topics" class="selector-list"></div>
+      </div>
+      <div>
+        <h4 style="margin:0 0 6px 0;font-size:0.9rem">Active Locations</h4>
+        <div id="sel-active-locs" class="selector-list"></div>
+        <h4 style="margin:12px 0 6px 0;font-size:0.9rem">Hidden Locations</h4>
+        <div id="sel-hidden-locs" class="selector-list"></div>
+      </div>
+    </div>
+    <div class="row-flex" style="justify-content:flex-end;margin-top:14px">
+      <button onclick="document.getElementById('selectors-modal').close()" class="btn-primary" type="button">Done</button>
     </div>
   </dialog>
 
