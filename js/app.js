@@ -75,7 +75,7 @@ function showSavePopup(triageKey) {
 
   toast.classList.add("show");
   if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 3800);
 }
 
 function getFilteredLore() {
